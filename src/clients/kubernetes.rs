@@ -1,7 +1,7 @@
 use backon::{ExponentialBuilder, Retryable};
 use k8s_openapi::serde::{de::DeserializeOwned, Deserialize, Serialize};
 use kube::{
-    api::{Api, ApiResource, DynamicObject, GroupVersionKind, ListParams, PostParams},
+    api::{Api, ApiResource, DynamicObject, GroupVersionKind, PostParams},
     core::{ClusterResourceScope, NamespaceResourceScope, Resource},
     Client, ResourceExt,
 };
@@ -58,9 +58,6 @@ pub trait ClientHelpers {
     where
         T: Resource + Clone + std::fmt::Debug + for<'de> Deserialize<'de> + Serialize;
 
-    async fn delete_resources<T>(&self, api: Api<T>, list_params: &ListParams) -> Result<(), Error>
-    where
-        T: Resource + Clone + std::fmt::Debug + for<'de> Deserialize<'de> + Serialize;
 }
 
 impl ClientHelpers for Client {
@@ -144,19 +141,7 @@ impl ClientHelpers for Client {
         }
     }
 
-    async fn delete_resources<T>(&self, api: Api<T>, list_params: &ListParams) -> Result<(), Error>
-    where
-        T: Resource + Clone + std::fmt::Debug + for<'de> Deserialize<'de> + Serialize,
-    {
-        let list = api.list(list_params).await?;
-
-        for item in list.items {
-            self.delete_resource(api.clone(), &item.name_any()).await?;
-        }
-
-        Ok(())
-    }
-}
+ }
 
 #[cfg(test)]
 #[allow(dead_code)]
